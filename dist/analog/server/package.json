@@ -1,0 +1,16 @@
+{
+  "name": "valoric-analog-prod",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@daybrush/utils": "1.13.0",
+    "@egjs/list-differ": "1.0.1",
+    "@scena/ruler": "0.20.0",
+    "croact": "1.0.4",
+    "croact-ruler": "0.18.0",
+    "framework-utils": "1.1.0",
+    "lz-string": "1.5.0",
+    "rxjs": "7.8.2"
+  }
+}

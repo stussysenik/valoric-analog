@@ -1,0 +1,43 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "ignoreDeprecations": "6.0",
+    "baseUrl": "./",
+    "outDir": "./dist/out-tsc",
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "sourceMap": true,
+    "declaration": false,
+    "downlevelIteration": true,
+    "experimentalDecorators": true,
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "ES2022",
+    "lib": ["ES2022", "dom"],
+    "useDefineForClassFields": false,
+    "skipLibCheck": true,
+    "paths": {
+      "@valoric/kernel": ["packages/kernel/dist/index.js"],
+      "@valoric/kernel/*": ["packages/kernel/dist/*"],
+      "@valoric/ssg": ["packages/ssg/src/index.ts"],
+      "@valoric/ssg/*": ["packages/ssg/src/*"],
+      "@valoric/storage": ["packages/storage/src/index.ts"],
+      "@valoric/storage/*": ["packages/storage/src/*"],
+      "@valoric/layout": ["packages/layout/src/index.ts"],
+      "@valoric/layout/*": ["packages/layout/src/*"]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  },
+  "references": [{ "path": "tsconfig.spec.json" }]
+}

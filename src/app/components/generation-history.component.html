@@ -1,0 +1,25 @@
+<div class="gen-history">
+  <div class="history-header">
+    <span class="history-title">History</span>
+    <span class="history-count">{{ generations().length }}</span>
+  </div>
+
+  @if (generations().length === 0) {
+    <div class="history-empty">
+      <p>Your generated pages will appear here.</p>
+      <p class="history-hint">Type a description above and hit generate.</p>
+    </div>
+  } @else {
+    <div class="history-list">
+      @for (gen of generations(); track gen.id) {
+        <div class="history-item" (click)="load.emit(gen)">
+          <div class="history-item-main">
+            <span class="history-intent">{{ gen.intent }}</span>
+            <span class="history-meta">{{ nodeCount(gen.app) }} nodes · {{ formatTime(gen.createdAt) }}</span>
+          </div>
+          <button type="button" class="history-remove" (click.stop)="remove.emit(gen.id)" title="Remove">×</button>
+        </div>
+      }
+    </div>
+  }
+</div>

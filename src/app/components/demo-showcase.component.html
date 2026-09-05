@@ -1,0 +1,159 @@
+<div class="showcase">
+  <!-- Hero -->
+  <header class="showcase-hero">
+    <div class="hero-brand">
+      <span class="brand-mark">◇</span>
+      <span class="brand-name">Valoric</span>
+    </div>
+    <h1 class="hero-title">
+      Type a sentence.<br /><span class="hero-title-accent">Get a page. Every pixel intentional.</span>
+    </h1>
+    <p class="hero-sub">
+      Describe the page you need. A typed compiler turns intent into a
+      structured document model, evaluates it, and renders a live page
+      — or exports static HTML with zero runtime. The IR you see IS the code that ships.
+    </p>
+
+    @if (demoIntent(); as di) {
+      <div class="hero-intent">
+        <span class="hero-intent-label">Building:</span> {{ di }}
+      </div>
+    }
+
+    <a routerLink="/story" href="/story" class="story-cta">
+      <span class="story-cta-icon">▶</span>
+      <span class="story-cta-text">
+        <span class="story-cta-title">See how it works</span>
+        <span class="story-cta-sub">A guided tour from sentence to static HTML — 6 steps, 30 seconds.</span>
+      </span>
+      <span class="story-cta-arrow">→</span>
+    </a>
+
+    <div class="hero-proof">
+      <span class="proof-pill">⚡ sub-second</span>
+      <span class="proof-dot">·</span>
+      <span class="proof-pill">typed IR</span>
+      <span class="proof-dot">·</span>
+      <span class="proof-pill">SSG export</span>
+      <span class="proof-dot">·</span>
+      <span class="proof-pill">zero runtime</span>
+      <span class="proof-dot">·</span>
+      <span class="proof-pill">pixel-precise</span>
+    </div>
+  </header>
+
+  <!-- Pipeline Visualization -->
+  <section class="pipeline-section">
+    <div class="section-header">
+      <h2 class="section-title">The Pipeline</h2>
+      <p class="section-sub">Five stages from sentence to page. Deterministic. No LLM required.</p>
+      <button type="button" class="toggle-btn" (click)="showPipeline.set(!showPipeline())">
+        {{ showPipeline() ? 'Hide' : 'Show' }} pipeline
+      </button>
+    </div>
+
+    @if (showPipeline()) {
+      <div class="pipeline-container">
+        <div class="pipeline-examples">
+          <span class="examples-label">Try:</span>
+          @for (ex of pipelineExamples; track i; let i = $index) {
+            <button
+              type="button"
+              class="example-chip"
+              [class.example-active]="pipelineIntent() === ex"
+              (click)="pipelineIntent.set(ex)"
+            >
+              {{ ex.length > 42 ? (ex.slice(0, 42) + '…') : ex }}
+            </button>
+          }
+        </div>
+        <app-pipeline-visualization [intent]="pipelineIntent()" />
+      </div>
+    }
+  </section>
+
+  <!-- Hero Demo -->
+  <section class="hero-demo-section">
+    <div class="section-header">
+      <h2 class="section-title">Featured Demo</h2>
+      <p class="section-sub">
+        Axiom — a reference page where every pixel earns its place.
+        Typed IR, edge wiring, role semantics, precise alignment, SSG export.
+      </p>
+    </div>
+
+    <article class="hero-demo-card" (click)="select.emit(heroDemo)">
+      <div class="hero-demo-preview">
+        <div class="mini-page">
+          <div class="mini-hero-block">
+            <div class="mini-line mini-line-lg" style="width:58%"></div>
+            <div class="mini-line mini-line-sm" style="width:40%"></div>
+            <div class="mini-hero-cta"></div>
+          </div>
+          <div class="mini-feature-grid">
+            @for (n of [1,2,3,4,5,6]; track n) {
+              <div class="mini-feature">
+                <div class="mini-feature-dot"></div>
+                <div class="mini-feature-text">
+                  <div class="mini-line mini-line-xs"></div>
+                  <div class="mini-line mini-line-xs mini-line-fade"></div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+        <div class="card-overlay"><span class="card-cta">Open {{ heroDemo.name }} →</span></div>
+      </div>
+      <div class="hero-demo-meta">
+        <div>
+          <span class="hero-demo-name">{{ heroDemo.name }}</span>
+          <span class="hero-demo-archetype">{{ heroDemo.archetype }}</span>
+        </div>
+        <span class="hero-demo-badge">★ Hero</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- Archived Demos -->
+  <section class="archived-section">
+    <button type="button" class="archived-toggle" (click)="showArchived.set(!showArchived())">
+      <span class="archived-label">{{ showArchived() ? '▾' : '▸' }} {{ archivedDemos.length }} archived demos</span>
+      <span class="archived-hint">restaurant · shop · portfolio · event · fitness</span>
+    </button>
+
+    @if (showArchived()) {
+      <div class="archived-grid">
+        @for (demo of archivedDemos; track demo.id) {
+          <article class="archived-card" (click)="select.emit(demo)">
+            <div class="archived-preview">
+              <div class="mini-page mini-page-sm">
+                <div class="mini-hero-block">
+                  <div class="mini-line mini-line-lg" style="width:50%"></div>
+                  <div class="mini-line mini-line-sm" style="width:60%"></div>
+                </div>
+                <div class="mini-archive-items">
+                  @for (n of [1,2,3]; track n) {
+                    <div class="mini-line mini-line-xs"></div>
+                  }
+                </div>
+              </div>
+            </div>
+            <div class="archived-meta">
+              <span class="archived-name">{{ demo.name }}</span>
+              <span class="archived-archetype">{{ demo.archetype }}</span>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Footer -->
+  <footer class="showcase-footer">
+    <span>Generative web builder</span>
+    <span class="dot">·</span>
+    <span>Intent → IR → page</span>
+    <span class="dot">·</span>
+    <span>Open substrate</span>
+  </footer>
+</div>

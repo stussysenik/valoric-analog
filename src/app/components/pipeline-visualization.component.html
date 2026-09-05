@@ -1,0 +1,136 @@
+<div class="pipeline">
+  <!-- Stage navigation -->
+  <nav class="pipeline-nav">
+    @for (stage of STAGES; track stage.id; let i = $index) {
+      <button
+        type="button"
+        class="pipeline-step"
+        [class.step-active]="activeStage() === i"
+        [class.step-done]="activeStage() > i"
+        (click)="goToStage(i)"
+      >
+        <span class="step-icon">{{ stage.icon }}</span>
+        <span class="step-label">{{ stage.label }}</span>
+        @if (i < STAGES.length - 1) {
+          <span class="step-connector"></span>
+        }
+      </button>
+    }
+  </nav>
+
+  <!-- Play button -->
+  <button type="button" class="pipeline-play" (click)="playFullPipeline()" [disabled]="isAnimating() || !intent().trim()">
+    {{ isAnimating() ? '···' : '▶ Run pipeline' }}
+  </button>
+
+  <!-- Stage content -->
+  <div class="pipeline-content">
+    @switch (activeStage()) {
+      <!-- Stage 0: Input -->
+      @case (0) {
+        <div class="stage-panel">
+          <div class="stage-header">
+            <h3>Raw Intent</h3>
+            <p class="stage-desc">Natural language input — what the user types.</p>
+          </div>
+          <pre class="stage-code">{{ rawInput() || '—' }}</pre>
+        </div>
+      }
+      <!-- Stage 1: Parse -->
+      @case (1) {
+        <div class="stage-panel">
+          <div class="stage-header">
+            <h3>Parsed Intent</h3>
+            <p class="stage-desc">Archetype detection + entity extraction. Rule-based, deterministic, zero LLM cost.</p>
+          </div>
+          @if (parsed(); as p) {
+            <pre class="stage-code">{{ stringify(p) }}</pre>
+          } @else {
+            <div class="stage-empty">Enter intent to parse</div>
+          }
+        </div>
+      }
+      <!-- Stage 2: IR -->
+      @case (2) {
+        @if (irApp(); as app) {
+          <div class="stage-panel">
+            <div class="stage-header">
+              <h3>Intermediate Representation</h3>
+              <p class="stage-desc">Typed document model. Cells (data), Edges (wiring), Nodes (tree). The substrate.</p>
+            </div>
+            <div class="ir-sections">
+              <div class="ir-section">
+                <h4>Tree</h4>
+                <pre class="stage-code stage-code-sm">{{ irTreeSummary(app) }}</pre>
+              </div>
+              <div class="ir-section">
+                <h4>Cells</h4>
+                <pre class="stage-code stage-code-sm">{{ cellSummary(app) }}</pre>
+              </div>
+              <div class="ir-section">
+                <h4>Edges</h4>
+                <pre class="stage-code stage-code-sm">{{ edgeSummary(app) }}</pre>
+              </div>
+            </div>
+          </div>
+        }
+      }
+      <!-- Stage 3: Fold -->
+      @case (3) {
+        @if (rtResult(); as rt) {
+          <div class="stage-panel">
+            <div class="stage-header">
+              <h3>Runtime Snapshot</h3>
+              <p class="stage-desc">Evaluate IR → resolve edges → instantiate repeaters → slot values. Pure function: fold(App) → Rt.</p>
+            </div>
+            <div class="ir-sections">
+              <div class="ir-section">
+                <h4>Cells</h4>
+                <pre class="stage-code stage-code-sm">{{ stringify(rt.cells) }}</pre>
+              </div>
+              <div class="ir-section">
+                <h4>Resolved Slots</h4>
+                <pre class="stage-code stage-code-sm">{{ slotSummary(rt) }}</pre>
+              </div>
+            </div>
+          </div>
+        }
+      }
+      <!-- Stage 4: Render -->
+      @case (4) {
+        @if (renderStats(); as stats) {
+          <div class="stage-panel">
+            <div class="stage-header">
+              <h3>Render Output</h3>
+              <p class="stage-desc">IR + Rt → components. Each node kind maps to a render function. Style → utility classes.</p>
+            </div>
+            <div class="render-stats">
+              <div class="stat"><span class="stat-num">{{ stats.nodes }}</span><span class="stat-label">nodes</span></div>
+              <div class="stat"><span class="stat-num">{{ stats.cells }}</span><span class="stat-label">cells</span></div>
+              <div class="stat"><span class="stat-num">{{ stats.edges }}</span><span class="stat-label">edges</span></div>
+              <div class="stat"><span class="stat-num">{{ stats.slots }}</span><span class="stat-label">slots</span></div>
+            </div>
+            @if (irApp(); as app) {
+              <div class="render-mini-preview">
+                <div class="mini-preview-scroll">
+                  <app-valoric-node [node]="app.root" [rt]="rtResult()!" [editMode]="false" [selectedId]="null" [hoveredId]="null" [nodeId]="app.root.id" />
+                </div>
+              </div>
+            }
+            <p class="render-note">
+              The page you see is the output of this pipeline. Every element is a typed node in the IR.
+              Edit anything — the change propagates back through the same substrate.
+            </p>
+          </div>
+        }
+      }
+    }
+  </div>
+
+  <!-- Navigation -->
+  <div class="pipeline-controls">
+    <button type="button" class="ctrl-btn" (click)="prevStage()" [disabled]="activeStage() === 0">← Prev</button>
+    <span class="ctrl-indicator">{{ activeStage() + 1 }} / {{ STAGES.length }}</span>
+    <button type="button" class="ctrl-btn" (click)="nextStage()" [disabled]="activeStage() === STAGES.length - 1">Next →</button>
+  </div>
+</div>

@@ -1,0 +1,143 @@
+<!-- Edit mode: selection wrapper (layout-neutral, zero reflow). -->
+<ng-container *ngIf="editMode(); else preview">
+  <div
+    class="v-selectable"
+    [class.v-selected]="isSelected()"
+    [class.v-hovered]="isHovered() && !isSelected()"
+    (click)="onSelect($event)"
+    (mouseenter)="onHover()"
+    (mouseleave)="onUnhover()"
+  >
+    <span *ngIf="isSelected()" class="v-select-tag">{{ kindLabel() }}</span>
+    <ng-container *ngTemplateOutlet="nodeTpl" />
+  </div>
+</ng-container>
+
+<ng-template #preview>
+  <ng-container *ngTemplateOutlet="nodeTpl" />
+</ng-template>
+
+<!-- Shared node body: a 12-way switch on NodeKind. -->
+<ng-template #nodeTpl>
+  <ng-container [ngSwitch]="k().kind">
+
+    <!-- NText: dynamic tag from role, contenteditable when selected. -->
+    <ng-container *ngSwitchCase="NodeKind.NText">
+      <ng-container [ngSwitch]="node().role">
+        <h1 *ngSwitchCase="Role.RHead" [ngClass]="textClasses()" [attr.data-role]="dataRole()" [contentEditable]="editMode() && isSelected()" (blur)="onTextEdit($event)">{{ textContent() }}</h1>
+        <h2 *ngSwitchCase="Role.RSub" [ngClass]="textClasses()" [attr.data-role]="dataRole()" [contentEditable]="editMode() && isSelected()" (blur)="onTextEdit($event)">{{ textContent() }}</h2>
+        <p *ngSwitchCase="Role.RBody" [ngClass]="textClasses()" [attr.data-role]="dataRole()" [contentEditable]="editMode() && isSelected()" (blur)="onTextEdit($event)">{{ textContent() }}</p>
+        <span *ngSwitchCase="Role.RNote" [ngClass]="textClasses()" [attr.data-role]="dataRole()" [contentEditable]="editMode() && isSelected()" (blur)="onTextEdit($event)">{{ textContent() }}</span>
+        <nav *ngSwitchCase="Role.RNav" [ngClass]="textClasses()" [attr.data-role]="dataRole()" [contentEditable]="editMode() && isSelected()" (blur)="onTextEdit($event)">{{ textContent() }}</nav>
+        <div *ngSwitchCase="Role.RItem" [ngClass]="textClasses()" [attr.data-role]="dataRole()" [contentEditable]="editMode() && isSelected()" (blur)="onTextEdit($event)">{{ textContent() }}</div>
+        <figure *ngSwitchCase="Role.RMedia" [ngClass]="textClasses()" [attr.data-role]="dataRole()" [contentEditable]="editMode() && isSelected()" (blur)="onTextEdit($event)">{{ textContent() }}</figure>
+        <data *ngSwitchCase="Role.RVal" [ngClass]="textClasses()" [attr.data-role]="dataRole()" [contentEditable]="editMode() && isSelected()" (blur)="onTextEdit($event)">{{ textContent() }}</data>
+        <div *ngSwitchDefault [ngClass]="textClasses()" [attr.data-role]="dataRole()" [contentEditable]="editMode() && isSelected()" (blur)="onTextEdit($event)">{{ textContent() }}</div>
+      </ng-container>
+    </ng-container>
+
+    <!-- NButton -->
+    <button type="button" *ngSwitchCase="NodeKind.NButton" [ngClass]="['v-button', ...styleClasses()]">{{ labelContent() }}</button>
+
+    <!-- NInput -->
+    <input *ngSwitchCase="NodeKind.NInput" class="v-input" [placeholder]="placeholder()" [ngClass]="styleClasses()" />
+
+    <!-- NImg -->
+    <!-- biome-ignore lint/a11y/useAltText: alt is guaranteed non-empty via imgAlt() || 'Image' -->
+    <img *ngSwitchCase="NodeKind.NImg" [src]="imgSrc()" [alt]="imgAlt() || 'Image'" [ngClass]="styleClasses()" />
+
+    <!-- NStack -->
+    <div *ngSwitchCase="NodeKind.NStack" [ngClass]="['v-node', 'v-stack', ...containerClasses(), ...styleClasses()]">
+      <app-valoric-node
+        *ngFor="let c of children(); trackBy: trackById"
+        [node]="{ id: c.id, k: c.k, style: c.style, role: c.role }"
+        [rt]="rt()" [editMode]="editMode()" [selectedId]="selectedId()" [hoveredId]="hoveredId()"
+        [nodeId]="c.id" [instancePrefix]="instancePrefix()"
+        (select)="select.emit($event)" (hover)="hover.emit($event)" (textEdit)="textEdit.emit($event)"
+      />
+    </div>
+
+    <!-- NGrid -->
+    <div *ngSwitchCase="NodeKind.NGrid" [ngClass]="['v-node', 'v-grid', ...containerClasses(), ...styleClasses()]">
+      <app-valoric-node
+        *ngFor="let c of children(); trackBy: trackById"
+        [node]="{ id: c.id, k: c.k, style: c.style, role: c.role }"
+        [rt]="rt()" [editMode]="editMode()" [selectedId]="selectedId()" [hoveredId]="hoveredId()"
+        [nodeId]="c.id" [instancePrefix]="instancePrefix()"
+        (select)="select.emit($event)" (hover)="hover.emit($event)" (textEdit)="textEdit.emit($event)"
+      />
+    </div>
+
+    <!-- NEach: instantiate the first child template per item. -->
+    <div *ngSwitchCase="NodeKind.NEach" [ngClass]="['v-node', 'v-each', ...containerClasses(), ...styleClasses()]">
+      <app-valoric-node
+        *ngFor="let item of eachItems(); let i = index; trackBy: trackByIndex"
+        [node]="eachNode(i)"
+        [rt]="rt()" [editMode]="editMode()" [selectedId]="selectedId()" [hoveredId]="hoveredId()"
+        [nodeId]="eachNodeId(i)" [instancePrefix]="eachPrefix(i)"
+        (select)="select.emit($event)" (hover)="hover.emit($event)" (textEdit)="textEdit.emit($event)"
+      />
+    </div>
+
+    <!-- NScreen -->
+    <div *ngSwitchCase="NodeKind.NScreen" [ngClass]="['v-node', 'v-screen', ...containerClasses(), ...styleClasses()]">
+      <app-valoric-node
+        *ngFor="let c of children(); trackBy: trackById"
+        [node]="{ id: c.id, k: c.k, style: c.style, role: c.role }"
+        [rt]="rt()" [editMode]="editMode()" [selectedId]="selectedId()" [hoveredId]="hoveredId()"
+        [nodeId]="c.id" [instancePrefix]="instancePrefix()"
+        (select)="select.emit($event)" (hover)="hover.emit($event)" (textEdit)="textEdit.emit($event)"
+      />
+    </div>
+
+    <!-- NCheckout -->
+    <div *ngSwitchCase="NodeKind.NCheckout" [ngClass]="['v-node', ...styleClasses()]">
+      <span>{{ checkoutLabel() }}</span>
+    </div>
+
+    <!-- NTable: sortable data table bound to a list-of-records cell. -->
+    <div *ngSwitchCase="NodeKind.NTable" [ngClass]="['v-node', 'v-table', ...styleClasses()]">
+      <table>
+        <thead>
+          <tr>
+            <th *ngFor="let col of columns()" [style.textAlign]="col.align ?? 'left'">{{ col.label }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of tableRows(); trackBy: trackByIndex">
+            <td *ngFor="let col of columns(); trackBy: trackByIndex" [style.textAlign]="col.align ?? 'left'">
+              {{ row.fields[col.field] !== undefined ? valToStr(row.fields[col.field]) : '' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- NMetric: KPI tile. -->
+    <div *ngSwitchCase="NodeKind.NMetric" [ngClass]="['v-node', 'v-metric', ...styleClasses()]">
+      <span class="metric-label">{{ metricLabel() }}</span>
+      <span class="metric-value">{{ metricValue() }}</span>
+      <span *ngIf="metricDelta() !== undefined" class="metric-delta" [ngClass]="metricTrend() === 'up' ? 'metric-up' : metricTrend() === 'down' ? 'metric-down' : ''">{{ metricDelta() }}</span>
+    </div>
+
+    <!-- NSheet: key-value detail panel bound to a record cell. -->
+    <div *ngSwitchCase="NodeKind.NSheet" [ngClass]="['v-node', 'v-sheet', ...styleClasses()]">
+      <div *ngFor="let f of sheetFieldList(); trackBy: trackByIndex" class="sheet-row">
+        <span class="sheet-key">{{ f.label }}</span>
+        <span class="sheet-val">{{ sheetFields()[f.field] !== undefined ? valToStr(sheetFields()[f.field]) : '' }}</span>
+      </div>
+    </div>
+
+    <!-- Fallback: render any children generically. -->
+    <div *ngSwitchDefault [ngClass]="['v-node', ...styleClasses()]">
+      <app-valoric-node
+        *ngFor="let c of children(); trackBy: trackById"
+        [node]="{ id: c.id, k: c.k, style: c.style, role: c.role }"
+        [rt]="rt()" [editMode]="editMode()" [selectedId]="selectedId()" [hoveredId]="hoveredId()"
+        [nodeId]="c.id" [instancePrefix]="instancePrefix()"
+        (select)="select.emit($event)" (hover)="hover.emit($event)" (textEdit)="textEdit.emit($event)"
+      />
+    </div>
+
+  </ng-container>
+</ng-template>
